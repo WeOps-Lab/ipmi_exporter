@@ -145,7 +145,27 @@ func Execute(cmd string, args []string, config string, target string, logger log
 	if err != nil {
 		err = fmt.Errorf("error running %s: %s", cmd, err)
 	}
+
+	out = removeDuplicates(out)
 	return Result{out, err}
+}
+
+func removeDuplicates(output []byte) []byte {
+	lines := strings.Split(string(output), "\n")
+	seen := make(map[string]bool)
+	var result []byte
+
+	for _, line := range lines {
+		if line == "" {
+			continue
+		}
+		if !seen[line] {
+			seen[line] = true
+			result = append(result, []byte(line+"\n")...)
+		}
+	}
+
+	return result
 }
 
 func GetSensorData(ipmiOutput Result, excludeSensorIds []int64) ([]SensorData, error) {
